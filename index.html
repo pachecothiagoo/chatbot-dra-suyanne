@@ -1,0 +1,707 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta char;  set="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Dra. Suyanne — Laboratório Odontológico Infantil</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;500;600;700&family=Fredoka+One&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      :root {
+        --green-dark: #0f6e56;
+        --green-main: #1d9e75;
+        --green-mid: #5dcaa5;
+        --green-light: #9fe1cb;
+        --green-pale: #e1f5ee;
+        --bg: #f0faf6;
+        --surface: #ffffff;
+        --text: #1a2e25;
+        --text-muted: #5a7a6e;
+        --border: rgba(29, 158, 117, 0.18);
+        --radius-lg: 18px;
+        --radius-md: 12px;
+        --radius-sm: 8px;
+      }
+
+      body {
+        font-family: "Nunito", sans-serif;
+        background: var(--bg);
+        min-height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+      }
+
+      /* Decorative background dots */
+      body::before {
+        content: "";
+        position: fixed;
+        inset: 0;
+        background-image: radial-gradient(
+          circle,
+          var(--green-light) 1px,
+          transparent 1px
+        );
+        background-size: 32px 32px;
+        opacity: 0.35;
+        pointer-events: none;
+        z-index: 0;
+      }
+
+      #chat-wrap {
+        position: relative;
+        z-index: 1;
+        width: 100%;
+        max-width: 430px;
+        background: var(--surface);
+        border-radius: var(--radius-lg);
+        box-shadow:
+          0 8px 40px rgba(29, 158, 117, 0.13),
+          0 1px 4px rgba(0, 0, 0, 0.06);
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* Header */
+      #chat-header {
+        background: linear-gradient(
+          135deg,
+          var(--green-dark) 0%,
+          var(--green-main) 100%
+        );
+        padding: 16px 18px;
+        display: flex;
+        align-items: center;
+        gap: 13px;
+      }
+      .avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.18);
+        border: 2px solid rgba(255, 255, 255, 0.35);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        flex-shrink: 0;
+      }
+      .header-info h1 {
+        font-family: "Fredoka One", cursive;
+        font-size: 16px;
+        color: #fff;
+        font-weight: 400;
+        line-height: 1.2;
+      }
+      .header-info p {
+        font-size: 12px;
+        color: var(--green-light);
+        margin-top: 2px;
+      }
+      .status-row {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        margin-top: 3px;
+      }
+      .dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: #9fe1cb;
+        animation: pulse 2s infinite;
+      }
+      @keyframes pulse {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.4;
+        }
+      }
+
+      /* Messages area */
+      #messages {
+        flex: 1;
+        height: 380px;
+        overflow-y: auto;
+        padding: 16px 14px 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+        scroll-behavior: smooth;
+      }
+      #messages::-webkit-scrollbar {
+        width: 4px;
+      }
+      #messages::-webkit-scrollbar-thumb {
+        background: var(--green-light);
+        border-radius: 4px;
+      }
+
+      .msg {
+        display: flex;
+        flex-direction: column;
+        max-width: 82%;
+      }
+      .msg.bot {
+        align-self: flex-start;
+      }
+      .msg.user {
+        align-self: flex-end;
+      }
+
+      .bubble {
+        padding: 10px 14px;
+        font-size: 13.5px;
+        line-height: 1.55;
+        border-radius: 16px;
+      }
+      .msg.bot .bubble {
+        background: var(--green-pale);
+        color: var(--text);
+        border-bottom-left-radius: 4px;
+        border: 0.5px solid var(--border);
+      }
+      .msg.user .bubble {
+        background: var(--green-main);
+        color: #fff;
+        border-bottom-right-radius: 4px;
+      }
+      .msg-time {
+        font-size: 10px;
+        color: var(--text-muted);
+        margin-top: 3px;
+        padding: 0 4px;
+      }
+      .msg.user .msg-time {
+        text-align: right;
+      }
+
+      /* Chips */
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        margin-top: 8px;
+      }
+      .chip {
+        background: #fff;
+        color: var(--green-dark);
+        border: 1.5px solid var(--green-mid);
+        border-radius: 20px;
+        padding: 5px 12px;
+        font-size: 12px;
+        font-family: "Nunito", sans-serif;
+        font-weight: 600;
+        cursor: pointer;
+        transition:
+          background 0.15s,
+          color 0.15s;
+      }
+      .chip:hover {
+        background: var(--green-pale);
+      }
+      .chip:active {
+        transform: scale(0.97);
+      }
+
+      /* Typing */
+      .typing {
+        display: flex;
+        gap: 5px;
+        align-items: center;
+        padding: 10px 14px;
+      }
+      .typing span {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--green-main);
+        animation: blink 1s infinite;
+      }
+      .typing span:nth-child(2) {
+        animation-delay: 0.2s;
+      }
+      .typing span:nth-child(3) {
+        animation-delay: 0.4s;
+      }
+      @keyframes blink {
+        0%,
+        80%,
+        100% {
+          opacity: 0.2;
+        }
+        40% {
+          opacity: 1;
+        }
+      }
+
+      /* Input row */
+      #input-row {
+        display: flex;
+        gap: 8px;
+        padding: 10px 14px 14px;
+        border-top: 1px solid var(--green-pale);
+        background: var(--surface);
+      }
+      #user-input {
+        flex: 1;
+        border-radius: 22px;
+        padding: 9px 16px;
+        font-size: 13.5px;
+        font-family: "Nunito", sans-serif;
+        border: 1.5px solid var(--border);
+        background: var(--green-pale);
+        color: var(--text);
+        outline: none;
+        transition: border 0.2s;
+      }
+      #user-input:focus {
+        border-color: var(--green-main);
+        background: #fff;
+      }
+      #user-input::placeholder {
+        color: var(--text-muted);
+      }
+
+      #send-btn {
+        background: var(--green-main);
+        color: #fff;
+        border: none;
+        border-radius: 50%;
+        width: 38px;
+        height: 38px;
+        cursor: pointer;
+        font-size: 17px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        transition:
+          background 0.15s,
+          transform 0.1s;
+      }
+      #send-btn:hover {
+        background: var(--green-dark);
+      }
+      #send-btn:active {
+        transform: scale(0.95);
+      }
+
+      /* Collect form */
+      #collect-form {
+        background: #fff;
+        border: 1.5px solid var(--green-mid);
+        border-radius: var(--radius-lg);
+        padding: 14px;
+        margin-top: 8px;
+        display: flex;
+        flex-direction: column;
+        gap: 9px;
+        animation: fadeIn 0.3s ease;
+      }
+      #collect-form input {
+        padding: 9px 13px;
+        border-radius: var(--radius-sm);
+        border: 1.5px solid var(--border);
+        font-size: 13px;
+        font-family: "Nunito", sans-serif;
+        background: var(--green-pale);
+        color: var(--text);
+        outline: none;
+        transition: border 0.2s;
+      }
+      #collect-form input:focus {
+        border-color: var(--green-main);
+        background: #fff;
+      }
+      #collect-form button {
+        background: var(--green-main);
+        color: #fff;
+        border: none;
+        border-radius: var(--radius-sm);
+        padding: 10px;
+        font-size: 13.5px;
+        font-family: "Nunito", sans-serif;
+        font-weight: 700;
+        cursor: pointer;
+        transition: background 0.15s;
+      }
+      #collect-form button:hover {
+        background: var(--green-dark);
+      }
+
+      @keyframes fadeIn {
+        from {
+          opacity: 0;
+          transform: translateY(6px);
+        }
+        to {
+          opacity: 1;
+          transform: none;
+        }
+      }
+
+      /* Footer */
+      #footer {
+        text-align: center;
+        font-size: 11px;
+        color: var(--text-muted);
+        padding: 6px 0 10px;
+        background: var(--surface);
+      }
+    </style>
+  </head>
+  <body>
+    <div id="chat-wrap">
+      <div id="chat-header">
+        <div class="avatar">🦷</div>
+        <div class="header-info">
+          <h1>Dra. Suyanne — Lab. Odontológico Infantil</h1>
+          <div class="status-row">
+            <div class="dot"></div>
+            <p>Online agora · Mar Grosso, Laguna - SC</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="messages"></div>
+
+      <div id="input-row">
+        <input
+          id="user-input"
+          type="text"
+          placeholder="Digite sua mensagem..."
+        />
+        <button id="send-btn">&#9658;</button>
+      </div>
+
+      <div id="footer">Atendimento virtual — Dra. Suyanne © 2025</div>
+    </div>
+
+    <script>
+      const msgs = document.getElementById("messages");
+      const input = document.getElementById("user-input");
+      const sendBtn = document.getElementById("send-btn");
+
+      const now = () => {
+        const d = new Date();
+        return (
+          d.getHours().toString().padStart(2, "0") +
+          ":" +
+          d.getMinutes().toString().padStart(2, "0")
+        );
+      };
+
+      let state = "start";
+      let clientName = "";
+      let clientPhone = "";
+
+      const faqs = {
+        1: {
+          q: "🍼 Primeira visita ao dentista",
+          a: "Ótima pergunta, papai/mamãe! 😊\n\nO ideal é trazer o pequenininho ao dentista assim que nascer o primeiro dentinho — ou até antes de completar 1 aninho! Quanto antes, melhor: assim evitamos sustos e o bebê já se acostuma com nosso espaço de um jeito carinhoso. 🌟",
+        },
+        2: {
+          q: "🪥 Quando começar a escovar",
+          a: "A higiene começa antes mesmo do primeiro dentinho aparecer!\n\nVocê pode limpar a gengiva do bebê com uma fralda umedecida ou dedeira. Assim que surgir o primeiro dente, já parte para a escovinha infantil, com movimentos bem suaves. A gente ensina tudo certinho na consulta! 😄",
+        },
+        3: {
+          q: "🧴 Pasta de dente indicada",
+          a: "Cada fase tem a sua pasta!\n\n• Até 3 anos: pasta com 1000 ppm de flúor, tamanho de um grãozinho de arroz 🌾\n• De 3 a 6 anos: tamanho de uma ervilhinha 🟢\n• Acima de 6 anos: pasta infantil normal já está ótimo!\n\nEvite pastas sem flúor — elas não protegem os dentinhos direito. 😉",
+        },
+        4: {
+          q: "📅 Frequência das consultas",
+          a: "O ideal é visitar a Dra. Suyanne a cada 6 meses! 📆\n\nNessas consultas fazemos avaliação completa, limpeza e orientações personalizadas. Em alguns casos podemos indicar retornos mais frequentes — mas isso a gente combina na consulta, tá bem? 😊",
+        },
+        5: {
+          q: "🚨 Dente quebrado ou trauma",
+          a: "Calma, respira fundo! A gente te ajuda! 💚\n\nEm caso de dente quebrado ou batida forte:\n1️⃣ Mantenha a calma\n2️⃣ Não descarte o pedacinho — guarde em leite ou soro fisiológico\n3️⃣ Entre em contato IMEDIATAMENTE:\n📲 (48) 99126-8440\n\nNão deixe para depois — o tempo é essencial nesses casos! ⏱️",
+        },
+      };
+
+      function addMsg(html, who, extra) {
+        const wrap = document.createElement("div");
+        wrap.className = "msg " + who;
+        const bub = document.createElement("div");
+        bub.className = "bubble";
+        bub.innerHTML = html.replace(/\n/g, "<br>");
+        const time = document.createElement("div");
+        time.className = "msg-time";
+        time.textContent = now();
+        wrap.appendChild(bub);
+        wrap.appendChild(time);
+        if (extra) wrap.appendChild(extra);
+        msgs.appendChild(wrap);
+        msgs.scrollTop = msgs.scrollHeight;
+      }
+
+      function showTyping(cb, delay = 1200) {
+        const wrap = document.createElement("div");
+        wrap.className = "msg bot";
+        const bub = document.createElement("div");
+        bub.className = "bubble typing";
+        bub.innerHTML = "<span></span><span></span><span></span>";
+        wrap.appendChild(bub);
+        msgs.appendChild(wrap);
+        msgs.scrollTop = msgs.scrollHeight;
+        setTimeout(() => {
+          wrap.remove();
+          cb();
+        }, delay);
+      }
+
+      function backToMenu() {
+        setTimeout(() => showTyping(() => mainMenu(), 600), 1000);
+      }
+
+      function mainMenu(name) {
+        const chips = document.createElement("div");
+        chips.className = "chips";
+        const opts = [
+          { k: "1", l: "🍼 Primeira visita" },
+          { k: "2", l: "🪥 Escovação do bebê" },
+          { k: "3", l: "🧴 Pasta de dente" },
+          { k: "4", l: "📅 Frequência de consultas" },
+          { k: "5", l: "🚨 Dente quebrado/trauma" },
+          { k: "ag", l: "📆 Agendar consulta" },
+          { k: "hu", l: "👩‍⚕️ Falar com atendente" },
+        ];
+        opts.forEach((o) => {
+          const c = document.createElement("button");
+          c.className = "chip";
+          c.textContent = o.l;
+          c.onclick = () => handleChip(o.k);
+          chips.appendChild(c);
+        });
+        const saudacao = name ? `Ótimo, <strong>${name}</strong>! ` : "";
+        addMsg(
+          saudacao +
+            "Como posso ajudar hoje? Escolha uma opção ou escreva sua dúvida 👇",
+          "bot",
+          chips,
+        );
+        state = "menu";
+      }
+
+      function handleChip(k) {
+        if (faqs[k]) {
+          addMsg(faqs[k].q, "user");
+          showTyping(() => {
+            addMsg(faqs[k].a, "bot");
+            backToMenu();
+          });
+        } else if (k === "ag") {
+          addMsg("📆 Agendar consulta", "user");
+          showTyping(() => {
+            if (!clientName) {
+              addMsg(
+                "Adorei! 💚 Para garantir sua vaguinha, preciso de algumas informações. Me diz seu nome e telefone:",
+                "bot",
+              );
+              showCollectForm();
+            } else {
+              addMsg(
+                `Perfeito, <strong>${clientName}</strong>! Vamos confirmar seu agendamento. 😊\n\n📍 Bairro Mar Grosso, Laguna - SC\n🕐 Seg-Sex: 07h15 às 12h | 13h30 às 19h30\n📲 (48) 99126-8440\n\nEm breve nossa equipe entrará em contato para confirmar o horário!`,
+                "bot",
+              );
+              backToMenu();
+            }
+          });
+        } else if (k === "hu") {
+          addMsg("👩‍⚕️ Falar com atendente", "user");
+          showTyping(() => {
+            addMsg(
+              "Nossa equipe vai adorar te atender! 💚\n\n📲 WhatsApp: <strong>(48) 99126-8440</strong>\n🕐 Seg-Sex: 07h15 às 12h | 13h30 às 19h30\n\nÉ só chamar por lá!",
+              "bot",
+            );
+            backToMenu();
+          });
+        }
+      }
+
+      function showCollectForm() {
+        const form = document.createElement("div");
+        form.id = "collect-form";
+        form.innerHTML = `
+    <input id="f-nome" type="text" placeholder="Seu nome completo" />
+    <input id="f-tel" type="tel" placeholder="WhatsApp (48) 9xxxx-xxxx" />
+    <button id="f-btn">✓ Confirmar dados</button>
+  `;
+        msgs.appendChild(form);
+        msgs.scrollTop = msgs.scrollHeight;
+        document.getElementById("f-btn").onclick = () => {
+          const n = document.getElementById("f-nome").value.trim();
+          const t = document.getElementById("f-tel").value.trim();
+          if (!n || !t) {
+            alert("Por favor, preencha nome e telefone!");
+            return;
+          }
+          clientName = n;
+          clientPhone = t;
+          form.remove();
+          addMsg(`Nome: ${n}\nTelefone: ${t}`, "user");
+          showTyping(() => {
+            addMsg(
+              `Anotado, <strong>${n}</strong>! 🎉\n\nSeu pedido de agendamento foi registrado com sucesso!\nNossa equipe vai te contatar pelo WhatsApp <strong>${t}</strong> em breve para confirmar o melhor horário. 😊\n\n📍 Estamos no bairro Mar Grosso, Laguna - SC`,
+              "bot",
+            );
+            backToMenu();
+          }, 1400);
+        };
+      }
+
+      function processText(text) {
+        const t = text.toLowerCase();
+        addMsg(text, "user");
+        input.value = "";
+
+        if (state === "asking_name") {
+          clientName = text.trim();
+          showTyping(() => {
+            addMsg(
+              `Que nome lindo, <strong>${clientName}</strong>! Assim o atendimento fica muito mais especial! 😊`,
+              "bot",
+            );
+            setTimeout(() => showTyping(() => mainMenu(clientName), 600), 900);
+            state = "menu";
+          });
+          return;
+        }
+
+        if (
+          t.includes("agendar") ||
+          t.includes("consulta") ||
+          t.includes("marcar")
+        ) {
+          showTyping(() => handleChip("ag"));
+        } else if (t.includes("pasta") || t.includes("creme dental")) {
+          showTyping(() => {
+            addMsg(faqs["3"].a, "bot");
+            backToMenu();
+          });
+        } else if (
+          t.includes("escovar") ||
+          t.includes("escovação") ||
+          t.includes("escova")
+        ) {
+          showTyping(() => {
+            addMsg(faqs["2"].a, "bot");
+            backToMenu();
+          });
+        } else if (
+          t.includes("primeir") &&
+          (t.includes("vez") || t.includes("visit"))
+        ) {
+          showTyping(() => {
+            addMsg(faqs["1"].a, "bot");
+            backToMenu();
+          });
+        } else if (
+          t.includes("trauma") ||
+          t.includes("quebr") ||
+          t.includes("bateu") ||
+          t.includes("cai")
+        ) {
+          showTyping(() => {
+            addMsg(faqs["5"].a, "bot");
+            backToMenu();
+          });
+        } else if (
+          t.includes("frequência") ||
+          t.includes("quanto tempo") ||
+          t.includes("retorno") ||
+          t.includes("meses")
+        ) {
+          showTyping(() => {
+            addMsg(faqs["4"].a, "bot");
+            backToMenu();
+          });
+        } else if (
+          t.includes("humano") ||
+          t.includes("atendente") ||
+          t.includes("pessoa") ||
+          t.includes("falar")
+        ) {
+          showTyping(() => handleChip("hu"));
+        } else if (
+          t.includes("horário") ||
+          t.includes("hora") ||
+          t.includes("funciona") ||
+          t.includes("aberto")
+        ) {
+          showTyping(() => {
+            addMsg(
+              "🕐 Nosso horário de atendimento:\n\n⏰ Manhã: 07h15 às 12h00\n⏰ Tarde: 13h30 às 19h30\n📅 Segunda a sexta-feira\n\nQuer agendar uma consulta? 😊",
+              "bot",
+            );
+            backToMenu();
+          });
+        } else if (
+          t.includes("endereço") ||
+          t.includes("onde") ||
+          t.includes("localiz") ||
+          t.includes("lugar")
+        ) {
+          showTyping(() => {
+            addMsg(
+              "📍 Estamos no Bairro Mar Grosso, em Laguna - SC!\n\nQualquer dúvida, fale com a gente pelo WhatsApp: (48) 99126-8440 😊",
+              "bot",
+            );
+            backToMenu();
+          });
+        } else {
+          showTyping(() => {
+            addMsg(
+              "Hmm, não entendi muito bem, mas vou te encaminhar para nossa equipe! 😊\n\n📲 (48) 99126-8440",
+              "bot",
+            );
+            backToMenu();
+          });
+        }
+      }
+
+      sendBtn.onclick = () => {
+        if (input.value.trim()) processText(input.value.trim());
+      };
+      input.onkeydown = (e) => {
+        if (e.key === "Enter" && input.value.trim())
+          processText(input.value.trim());
+      };
+
+      setTimeout(() => {
+        showTyping(() => {
+          addMsg(
+            "Oiê! 🦷✨ Bem-vindo ao Laboratório Odontológico Infantil da <strong>Dra. Suyanne</strong>!\n\nSou o assistente virtual da clínica — aqui para ajudar os papais e mamães com um sorrisão! 😄",
+            "bot",
+          );
+          setTimeout(
+            () =>
+              showTyping(() => {
+                addMsg(
+                  "Antes de começarmos, pode me dizer seu nome? 😊",
+                  "bot",
+                );
+                state = "asking_name";
+              }, 600),
+            1000,
+          );
+        }, 1000);
+      }, 300);
+    </script>
+  </body>
+</html>
